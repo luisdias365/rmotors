@@ -79,7 +79,9 @@ h3{font-family:var(--cond);font-weight:600;text-transform:uppercase;line-height:
 .filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:30px}
 .filter{font-family:var(--cond);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:18px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:999px;padding:13px 32px;cursor:pointer;min-height:52px}
 .filter[aria-pressed="true"]{background:var(--gold);color:#141005;border-color:var(--gold)}
+#veiculos{max-width:1560px}
 .vehicles{display:grid;grid-template-columns:1fr;gap:26px}
+.tag.more{display:none;color:var(--gold)}
 .vehicle{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .vehicle .photo{position:relative}
 .vehicle .photo img{width:100%;aspect-ratio:16/10;object-fit:cover}
@@ -150,7 +152,7 @@ footer .addr a{color:var(--text)}
 .float-wa svg{width:34px;height:34px;stroke:#141005}
 dialog{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:0;max-width:min(620px,calc(100vw - 32px));width:100%;margin:auto;max-height:calc(100dvh - 40px);overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.75)}
-dialog .photo img{width:100%;aspect-ratio:16/10;object-fit:cover}
+dialog .photo img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 60%}
 dialog .info{padding:28px 28px 32px}
 dialog .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(8,8,10,.85);display:grid;place-items:center;cursor:pointer}
 dialog .close svg{width:22px;height:22px;stroke:#fff}
@@ -169,9 +171,42 @@ dialog .actions{display:grid;gap:12px;margin-top:26px}
 
 @media(min-width:860px){
   .benefits{grid-template-columns:repeat(3,1fr)}
-  .vehicles{grid-template-columns:repeat(2,1fr)}
   .services{grid-template-columns:repeat(3,1fr)}
   .hero{padding-top:40px}
+}
+/* Estoque em cards menores: mais carros por fileira no computador,
+   foto quadrada (proporção das fotos da loja, sem cortar o carro) */
+@media(min-width:640px){
+  #veiculos{padding-left:20px;padding-right:20px}
+  .vehicles{grid-template-columns:repeat(2,1fr);gap:18px}
+  .vehicle{display:flex;flex-direction:column;border-radius:16px}
+  .vehicle .photo img{aspect-ratio:1/1;object-position:50% 60%}
+  .badge{top:10px;padding:4px 10px;font-size:13px;border-radius:7px}
+  .badge.cat{left:10px}
+  .badge.photos{right:10px;gap:6px}
+  .badge.photos svg{width:15px;height:15px}
+  .vehicle .info{padding:16px 16px 18px;flex:1;display:flex;flex-direction:column}
+  .year{font-size:14px}
+  .vehicle h3{font-size:24px}
+  .version{font-size:15px}
+  .tags{gap:6px;margin:12px 0}
+  .tag{padding:4px 10px;font-size:13px;border-radius:7px}
+  .tags .tag:nth-child(n+4):not(.more){display:none}
+  .tag.more{display:inline-block}
+  .km{font-size:16px;margin-bottom:6px;gap:8px}
+  .km svg{width:19px;height:19px}
+  .perks{font-size:15px;gap:4px 14px;margin-bottom:16px}
+  .perks svg{width:16px;height:16px}
+  .vehicle .actions{grid-template-columns:1fr;gap:9px;margin-top:auto}
+  .vehicle .actions .btn{padding:11px 14px;font-size:15px;min-height:46px;border-radius:10px}
+  .vehicle .actions .btn svg{width:18px;height:18px}
+}
+@media(min-width:900px){.vehicles{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){.vehicles{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1280px){.vehicles{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:1680px){
+  #veiculos{max-width:1720px}
+  .vehicles{grid-template-columns:repeat(6,1fr)}
 }
 @media(max-width:560px){
   .logo{height:52px}
@@ -941,7 +976,7 @@ function renderVehicles(){
 
   grid.innerHTML = list.map(function(v){
     return '<article class="vehicle">' +
-      '<div class="photo"><img src="' + v.img + '" alt="' + esc(v.alt) + '">' +
+      '<div class="photo"><img src="' + v.img + '" alt="' + esc(v.alt) + '" decoding="async">' +
         '<span class="badge cat">' + esc(v.categoryLabel) + '</span>' +
         '<span class="badge photos">' + ICONS.camera + v.photos + (v.photos === 1 ? ' foto' : ' fotos') + '</span>' +
       '</div>' +
@@ -949,7 +984,8 @@ function renderVehicles(){
         '<p class="year">' + esc(v.year) + '</p>' +
         '<h3>' + esc(v.name) + '</h3>' +
         '<p class="version">' + esc(v.version) + '</p>' +
-        '<div class="tags">' + v.tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>' +
+        '<div class="tags">' + v.tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") +
+          (v.tags.length > 3 ? '<span class="tag more">+' + (v.tags.length - 3) + ' opcionais</span>' : '') + '</div>' +
         '<p class="km">' + ICONS.gauge + esc(v.kmLabel) + '</p>' +
         '<p class="perks">' + v.perks.map(function(p){ return '<span>' + ICONS.check + esc(p) + '</span>'; }).join("") + '</p>' +
         '<div class="actions">' +
