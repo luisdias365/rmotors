@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="icon" href="data:,">
 <title>R Motors — Veículos Selecionados | São Carlos - SP</title>
 <meta name="description" content="Seminovos selecionados em São Carlos - SP, com compra, venda, troca e financiamento. Aqui confiança não é promessa. É padrão.">
@@ -240,12 +243,13 @@ dialog .actions{display:grid;gap:12px;margin-top:26px}
 #vehicleDialog .detail-close:hover,#vehicleDialog .detail-close:focus-visible{border-color:var(--gold)}
 .detail-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);align-items:start}
 .detail-media-col{padding:16px 8px 18px 18px;min-width:0}
-/* A caixa acompanha a proporção natural da foto atual (definida no JS a
-   partir de naturalWidth/naturalHeight): largura limitada pela coluna e
-   pela altura máxima, centralizada quando a foto é retrato. O 3/4 abaixo
-   é só o formato inicial, antes da primeira foto carregar. */
-.detail-photo{position:relative;background:#000;border-radius:16px;overflow:hidden;width:min(100%,calc(64dvh * .75));aspect-ratio:3/4;max-height:64dvh;margin-inline:auto;transition:width .25s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.detail-photo img{width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+/* Foto grande na proporção natural de cada foto (retrato 3:4, paisagem
+   4:3), só com CSS, sem caixa fixa e sem depender de JS no carregamento:
+   a altura acompanha a largura da coluna, limitada a 64dvh no computador
+   (58dvh no celular), e o object-fit:contain garante que nada estica
+   nem corta. */
+.detail-photo{width:100%;max-width:100%;aspect-ratio:auto;max-height:none;margin-inline:auto;position:relative;background:#000;border-radius:16px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.detail-photo img{display:block;width:100%;height:auto;max-height:64dvh;object-fit:contain;background:#000;margin-inline:auto;-webkit-user-drag:none}
 .detail-hint{color:var(--muted);font-size:15px;text-align:center;margin-top:12px}
 #vehicleDialog .info{padding:24px 26px 0;min-width:0}
 #vehicleDialog .year{font-size:17px;color:var(--gold);font-weight:600}
@@ -263,7 +267,7 @@ dialog .actions{display:grid;gap:12px;margin-top:26px}
   #vehicleDialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:18px}
   .detail-layout{grid-template-columns:minmax(0,1fr)}
   .detail-media-col{padding:12px 12px 4px}
-  .detail-photo{width:min(100%,calc(58dvh * .75));max-height:58dvh}
+  .detail-photo img{max-height:58dvh}
   dialog .gal-nav{width:54px;height:54px}
   dialog .gal-prev{left:8px}
   dialog .gal-next{right:8px}
@@ -367,7 +371,7 @@ dialog .actions{display:grid;gap:12px;margin-top:26px}
   .sort{margin-left:0}
   section{scroll-margin-top:238px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.detail-photo{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -1468,9 +1472,6 @@ var CAMBIOS = ["Automático","Manual","CVT","Automatizado","Semi-automático"];
 var COMBUSTIVEIS = ["Flex","Gasolina","Diesel","Álcool","Elétrico","Híbrido"];
 var lastOpener = null;
 var savedScrollY = 0;
-var detailFit = null;
-window.addEventListener("resize", function(){ if (detailFit) detailFit(); });
-
 function openDetails(id, opener){
   var v = VEHICLES.filter(function(x){ return x.id === id; })[0];
   if (!v) return;
@@ -1550,29 +1551,9 @@ function openDetails(id, opener){
   var galImg = document.getElementById("galImg");
   var galCount = document.getElementById("galCount");
   var galPhoto = document.getElementById("galPhoto");
-  /* Caixa na proporção natural da foto atual, sem esticar nem cortar:
-     largura = menor entre a coluna e a altura máxima (64dvh no
-     computador, 58dvh no celular) vezes a proporção da foto. */
-  function fitDetailPhoto(){
-    if (!galImg.naturalWidth || !galImg.naturalHeight) return;
-    var ratio = galImg.naturalWidth / galImg.naturalHeight;
-    var col = galPhoto.parentElement;
-    var colW = galPhoto.clientWidth;
-    if (col) {
-      var cs = window.getComputedStyle(col);
-      colW = col.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    }
-    var maxH = window.innerHeight * (window.matchMedia("(max-width:859px)").matches ? 0.58 : 0.64);
-    galPhoto.style.aspectRatio = galImg.naturalWidth + "/" + galImg.naturalHeight;
-    galPhoto.style.width = Math.min(colW, maxH * ratio) + "px";
-  }
-  detailFit = fitDetailPhoto;
-  galImg.addEventListener("load", fitDetailPhoto);
-  if (galImg.complete) fitDetailPhoto();
   function showPhoto(i){
     galIndex = (i + gallery.length) % gallery.length;
     galImg.src = gallery[galIndex];
-    if (galImg.complete) fitDetailPhoto();
     galImg.alt = v.alt + " — foto " + (galIndex + 1) + " de " + gallery.length;
     galCount.textContent = (galIndex + 1) + " / " + gallery.length;
     dialog.querySelectorAll(".thumb").forEach(function(t, j){
@@ -1608,7 +1589,6 @@ function openDetails(id, opener){
 }
 dialog.addEventListener("click", function(e){ if (e.target === dialog) dialog.close(); });
 dialog.addEventListener("close", function(){
-  detailFit = null;
   if (Math.abs(window.scrollY - savedScrollY) > 2) {
     window.scrollTo({ top: savedScrollY, behavior: "instant" });
   }
