@@ -192,6 +192,10 @@ h3{font-family:var(--cond);font-weight:600;text-transform:uppercase;line-height:
 .hours h3{color:var(--gold);letter-spacing:.18em;font-size:21px;display:flex;align-items:center;gap:12px}
 .hours h3 svg{width:24px;height:24px;stroke:var(--gold)}
 .hours .row{display:flex;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);font-size:19px}
+.hours .holiday{margin-top:22px;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:6px 20px 10px}
+.hours .holiday h4{font-family:var(--cond);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-size:18px;padding-top:16px}
+.hours .holiday .row:last-child{border-bottom:none}
+.hours .holiday .closed{color:var(--gold)}
 .final{text-align:center;padding:70px 0 30px}
 .final h2{margin-left:auto;margin-right:auto;max-width:16ch}
 .final .lead{margin:0 auto}
@@ -563,6 +567,12 @@ dialog .actions{display:grid;gap:12px;margin-top:26px}
       <h3><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Horário de funcionamento</h3>
       <div class="row"><span>Segunda a sexta</span><strong>8:30 às 18:30</strong></div>
       <div class="row"><span>Sábado</span><strong>8:30 às 13:00</strong></div>
+      <div class="holiday">
+        <h4>Horário especial de Natal</h4>
+        <div class="row"><span>Quinta-feira, 24/12</span><strong>até às 13h</strong></div>
+        <div class="row"><span>25, 26 e 27/12</span><strong class="closed">Fechado</strong></div>
+        <div class="row"><span>Segunda-feira, 28/12</span><strong>horário normal</strong></div>
+      </div>
     </div>
     <blockquote class="quote">“Meu foco é ser referência e não concorrência.”
       <small>— o jeito R Motors de trabalhar</small>
@@ -609,6 +619,7 @@ dialog .actions{display:grid;gap:12px;margin-top:26px}
       São Carlos - SP · CEP 13570-790<br>
       Segunda a sexta, das 8:30 às 18:30.<br>
       Sábado, das 8:30 às 13:00.<br>
+      Natal: dia 24 até às 13h; dias 25, 26 e 27 fechado; dia 28 horário normal.<br>
       WhatsApp: <a data-wa="Olá! Vim pelo site da R Motors." target="_blank" rel="noopener">(16) 99656-1507</a>
     </p>
     <p class="copy">© 2026 R Motors — Veículos Selecionados<br>Compra · Venda · Troca · Financiamento</p>
